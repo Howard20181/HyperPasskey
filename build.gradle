@@ -1,6 +1,6 @@
 plugins {
-    id 'com.android.application' version '9.4.0' apply false
-    id 'org.lsposed.lsplugin.jgit' version "1.1"
+    id 'com.android.application' version '9.5.3' apply false
+    id 'org.lsposed.lsplugin.jgit' version "1.2"
 }
 
 tasks.register('clean', Delete) {
@@ -11,4 +11,4 @@ tasks.named("updateDaemonJvm") {
     vendor = JvmVendorSpec.ADOPTIUM
 }
 var repo = jgit.repo(true)
-ext.commitCount = repo.commitCount('refs/remotes/origin/main')
+ext.commitCount = repo.version('refs/remotes/origin/main').get().commitCount

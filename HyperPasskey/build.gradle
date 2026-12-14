@@ -10,7 +10,7 @@ android {
         minSdkVersion 34
         targetSdkVersion 37
         versionCode rootProject.ext.commitCount
-        versionName "1.5.0-beta3"
+        versionName "1.6.0-beta1"
         ndk {
             //noinspection ChromeOsAbiSupport
             abiFilters 'arm64-v8a'
@@ -82,9 +82,9 @@ base {
     archivesName = project.name + "-" + android.defaultConfig.versionName + "." + android.defaultConfig.versionCode
 }
 dependencies {
-    implementation "androidx.annotation:annotation:1.10.0"
+    implementation "androidx.annotation:annotation:1.11.0"
     compileOnly 'io.github.libxposed:api:102.0.0'
-    implementation 'org.luckypray:dexkit:2.2.0'
+    implementation 'org.luckypray:dexkit:2.3.1'
     compileOnly project(":hiddenapi:stubs")
     implementation project(":hiddenapi:bridge")
 }
