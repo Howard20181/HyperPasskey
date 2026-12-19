@@ -123,7 +123,11 @@ public class PasskeyHook extends XposedModule {
         } catch (PackageManager.NameNotFoundException ignored) {
         }
         var appTag = packageName + ":" + versionName + "-" + versionCode;
-        var dataDir = param.getApplicationInfo().dataDir;
+        // SecurityCenter has directBootAware components and may start before unlock;
+        // use device-protected storage so the cache is available in that state too.
+        var appInfo = param.getApplicationInfo();
+        var dataDir = appInfo.deviceProtectedDataDir;
+        if (dataDir == null) dataDir = appInfo.dataDir;
         if (dataDir == null) dataDir = "";
         this.param = new Object[]{
                 packageName,
