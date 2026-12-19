@@ -136,7 +136,7 @@ public class PasskeyHook extends XposedModule {
                 versionCode,
                 dataDir
         };
-        DexKitCacheBridge.init(new PersistentCache(dexKitCacheFile(dataDir)));
+        DexKitCacheBridge.init(new PersistentCache(this, dexKitCacheFile(dataDir)));
         try (var bridge = DexKitCacheBridge.create(appTag, classLoader)) {
             hookPackage(packageName, classLoader, bridge);
             this.bridge = bridge;
@@ -234,7 +234,7 @@ public class PasskeyHook extends XposedModule {
                     hookSystemServer(classLoader);
                 } else {
                     System.loadLibrary("dexkit");
-                    DexKitCacheBridge.init(new PersistentCache(dexKitCacheFile(dataDir)));
+                    DexKitCacheBridge.init(new PersistentCache(this, dexKitCacheFile(dataDir)));
                     var appTag = packageName + ":" + versionName + "-" + versionCode;
                     try (var bridge = DexKitCacheBridge.create(appTag, classLoader)) {
                         hookPackage(packageName, classLoader, bridge);

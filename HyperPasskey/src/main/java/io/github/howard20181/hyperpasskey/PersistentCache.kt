@@ -3,6 +3,7 @@ package io.github.howard20181.hyperpasskey
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import io.github.libxposed.api.XposedModule
 import org.json.JSONArray
 import org.luckypray.dexkit.DexKitCacheBridge
 import org.luckypray.dexkit.annotations.DexKitExperimentalApi
@@ -10,7 +11,7 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 @OptIn(DexKitExperimentalApi::class)
-class PersistentCache(private val dbFile: File) : DexKitCacheBridge.Cache {
+class PersistentCache(private val module: XposedModule, private val dbFile: File) : DexKitCacheBridge.Cache {
     private var db: SQLiteDatabase? = null
     private var dbFailed = false
 
@@ -47,7 +48,7 @@ class PersistentCache(private val dbFile: File) : DexKitCacheBridge.Cache {
     }
 
     private fun logError(message: String, tr: Throwable) {
-        UnsafeUtils.xposedModule.log(Log.ERROR, "HyperPasskeyCache", message, tr)
+        module.log(Log.ERROR, "HyperPasskeyCache", message, tr)
     }
 
     override fun getString(key: String, default: String?): String? {
