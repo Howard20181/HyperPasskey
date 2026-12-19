@@ -47,11 +47,7 @@ class PersistentCache(private val dbFile: File) : DexKitCacheBridge.Cache {
     }
 
     private fun logError(message: String, tr: Throwable) {
-        Log.println(
-            Log.ERROR,
-            "HyperPasskeyCache",
-            "I/$message\n" + Log.getStackTraceString(tr)
-        )
+        UnsafeUtils.xposedModule.log(Log.ERROR, "HyperPasskeyCache", message, tr)
     }
 
     override fun getString(key: String, default: String?): String? {
