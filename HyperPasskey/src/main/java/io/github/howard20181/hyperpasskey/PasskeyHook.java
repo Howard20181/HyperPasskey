@@ -24,6 +24,7 @@ import org.luckypray.dexkit.query.FindMethod;
 import org.luckypray.dexkit.query.matchers.MethodMatcher;
 import org.luckypray.dexkit.result.ClassData;
 
+import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Field;
@@ -48,8 +49,13 @@ public class PasskeyHook extends XposedModule {
     private static final int PARAM_CLASS_LOADER = 1;
     private static final int PARAM_VERSION_NAME = 2;
     private static final int PARAM_VERSION_CODE = 3;
+    private static final int PARAM_DATA_DIR = 4;
     private final Set<String> hookedIds = new HashSet<>();
     private DexKitCacheBridge.RecyclableBridge bridge;
+
+    private static File dexKitCacheFile(String dataDir) {
+        return new File(new File(new File(dataDir, "files"), "hyperpasskey"), "dexkit-cache.db");
+    }
 
     private HookBuilder hookE(Executable executable) {
         var builder = hook(executable);
@@ -76,7 +82,8 @@ public class PasskeyHook extends XposedModule {
                 "system",
                 classLoader,
                 "",
-                (long) 0
+                (long) 0,
+                ""
         };
         hookSystemServer(classLoader);
     }
@@ -107,7 +114,6 @@ public class PasskeyHook extends XposedModule {
         var packageName = param.getPackageName();
         Context ctx = ActivityThread.currentActivityThread().getSystemContext();
         var pm = ctx.getPackageManager();
-        DexKitCacheBridge.init(MemoryCache.INSTANCE);
         long versionCode = 0;
         String versionName = "";
         try {
@@ -117,12 +123,16 @@ public class PasskeyHook extends XposedModule {
         } catch (PackageManager.NameNotFoundException ignored) {
         }
         var appTag = packageName + ":" + versionName + "-" + versionCode;
+        var dataDir = param.getApplicationInfo().dataDir;
+        if (dataDir == null) dataDir = "";
         this.param = new Object[]{
                 packageName,
                 classLoader,
                 versionName,
-                versionCode
+                versionCode,
+                dataDir
         };
+        DexKitCacheBridge.init(new PersistentCache(dexKitCacheFile(dataDir)));
         try (var bridge = DexKitCacheBridge.create(appTag, classLoader)) {
             hookPackage(packageName, classLoader, bridge);
             this.bridge = bridge;
@@ -205,19 +215,22 @@ public class PasskeyHook extends XposedModule {
                 && outState[PARAM_PACKAGE_NAME] instanceof String packageName
                 && outState[PARAM_CLASS_LOADER] instanceof ClassLoader classLoader
                 && outState[PARAM_VERSION_NAME] instanceof String versionName
-                && outState[PARAM_VERSION_CODE] instanceof Long versionCode) {
+                && outState[PARAM_VERSION_CODE] instanceof Long versionCode
+                && outState.length > PARAM_DATA_DIR
+                && outState[PARAM_DATA_DIR] instanceof String dataDir) {
             this.param = new Object[]{
                     packageName,
                     classLoader,
                     versionName,
-                    versionCode
+                    versionCode,
+                    dataDir
             };
             try {
                 if (isSystemServer) {
                     hookSystemServer(classLoader);
                 } else {
                     System.loadLibrary("dexkit");
-                    DexKitCacheBridge.init(MemoryCache.INSTANCE);
+                    DexKitCacheBridge.init(new PersistentCache(dexKitCacheFile(dataDir)));
                     var appTag = packageName + ":" + versionName + "-" + versionCode;
                     try (var bridge = DexKitCacheBridge.create(appTag, classLoader)) {
                         hookPackage(packageName, classLoader, bridge);
